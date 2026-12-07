@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AURELIA DRIFT — A Deep-Space Expedition</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="topbar">
+      <div class="tb-left">
+        <span class="tb-title">AURELIA DRIFT</span>
+        <span class="tb-sub">Expedition Day 1</span>
+      </div>
+      <div class="tb-center">
+        <span id="objective">CHART 0 / 7 SITES</span>
+        <div id="objbar"><div id="objfill"></div></div>
+      </div>
+      <div class="tb-right">
+        <div class="res"><span class="res-label">FUEL</span><div class="meter"><div id="fuelFill" class="fill fuel"></div></div><span id="fuelNum" class="res-num">100</span></div>
+        <div class="res"><span class="res-label">HULL</span><div class="meter"><div id="hullFill" class="fill hull"></div></div><span id="hullNum" class="res-num">100</span></div>
+        <div class="res"><span class="res-label">SALVAGE</span><span id="salvageNum" class="res-num big">0</span></div>
+        <div class="res"><span class="res-label">DATA</span><span id="dataNum" class="res-num big">0</span></div>
+        <div class="res"><span class="res-label">CREDITS</span><span id="creditNum" class="res-num big gold">0</span></div>
+        <div class="res"><span class="res-label">TIME</span><span id="clockNum" class="res-num">00:00</span></div>
+      </div>
+    </div>
+
+    <div id="logPanel">
+      <div class="log-title">▸ DISCOVERY LOG</div>
+      <div id="logEntries"></div>
+    </div>
+
+    <div id="mapWrap">
+      <canvas id="minimap" width="190" height="132"></canvas>
+      <div class="map-label">STAR CHART — AURELIA SYSTEM</div>
+    </div>
+
+    <div id="toast"></div>
+    <div id="prompt"></div>
+    <div id="hint">W A S D thrust &amp; steer · Click a planet to autopilot · E scan · P pause · H help</div>
+  </div>
+
+  <!-- ============ TITLE ============ -->
+  <div id="titleScreen" class="overlay">
+    <div class="panel title-panel">
+      <div class="kicker">MAKE.FUN BOUNTY ENTRY · A COMPLETE ORIGINAL GAME</div>
+      <h1>AURELIA<br>DRIFT</h1>
+      <div class="tagline">Chart seven lost worlds. Bring the data home.</div>
+      <p class="brief">The colony ship <b>Meridian</b> has gone silent beyond the Aurelia star.
+        You are the scout pilot. Cross the system, scan every planet and anomaly,
+        salvage what the void left behind — and make it back to Port Meridian alive.</p>
+      <div class="controls-grid">
+        <div><kbd>W</kbd> thrust</div>
+        <div><kbd>A</kbd><kbd>D</kbd> steer</div>
+        <div><kbd>S</kbd> brake</div>
+        <div><kbd>Click</kbd> autopilot to a world</div>
+        <div><kbd>E</kbd> scan a nearby world</div>
+        <div><kbd>P</kbd> pause · <kbd>H</kbd> help · <kbd>M</kbd> sound</div>
+      </div>
+      <button id="launchBtn" class="big-btn">▶ &nbsp;LAUNCH EXPEDITION</button>
+      <div class="fineprint">Runs fully offline · No downloads · Keyboard + mouse</div>
+    </div>
+  </div>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="pauseScreen" class="overlay hidden">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <p class="brief">The drift waits for no one — except right now.</p>
+      <button id="resumeBtn" class="big-btn">RESUME</button>
+      <button id="restartBtn2" class="small-btn">Restart expedition</button>
+    </div>
+  </div>
+
+  <!-- ============ HELP ============ -->
+  <div id="helpScreen" class="overlay hidden">
+    <div class="panel">
+      <h2>FIELD MANUAL</h2>
+      <div class="help-body">
+        <p><b>Goal.</b> Scan all <b>7 sites</b> (5 planets, the derelict station, the anomaly) then dock at <b>Port Meridian</b> to complete the expedition.</p>
+        <p><b>Flying.</b> <kbd>W</kbd> thrusts, <kbd>A</kbd>/<kbd>D</kbd> turn, <kbd>S</kbd> brakes. Click any world on the chart to autopilot there. Thrust burns fuel.</p>
+        <p><b>Scanning.</b> Fly within a world's ring and press <kbd>E</kbd> (or click SCAN). A scan takes a few seconds and records science <b>DATA</b>.</p>
+        <p><b>Salvage.</b> The Shattered Belt hides floating debris — fly through it to collect <b>SALVAGE</b>. Sell it at Port Meridian for <b>CREDITS</b>.</p>
+        <p><b>Survival.</b> Aurelia's corona burns your hull. Asteroids hurt. Dock at Port Meridian to refuel, repair and sell salvage.</p>
+        <p><b>Comet Longtail</b> carries frozen volatiles: fly close to top up fuel mid-flight.</p>
+      </div>
+      <button id="closeHelpBtn" class="big-btn">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ============ COMPLETE ============ -->
+  <div id="completeScreen" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker gold">EXPEDITION COMPLETE</div>
+      <h2>ALL SEVEN WORLDS CHARTED</h2>
+      <p class="brief">The Meridian's fate is mapped, the data is home, and your name is in the star charts.</p>
+      <div id="finalStats" class="stats"></div>
+      <button id="againBtn" class="big-btn">FLY AGAIN</button>
+    </div>
+  </div>
+
+  <!-- ============ FAILED ============ -->
+  <div id="failScreen" class="overlay hidden">
+    <div class="panel">
+      <div class="kicker red">SIGNAL LOST</div>
+      <h2 id="failTitle">MISSION FAILED</h2>
+      <p id="failText" class="brief"></p>
+      <button id="retryBtn" class="big-btn">RETRY EXPEDITION</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
